@@ -33,6 +33,25 @@ class MyLinkedList<K, V> {
             temp.next = newNode;
         }
     }
+
+    public void remove(K key) {
+        MyMapNode<K, V> temp = head;
+        MyMapNode<K, V> prev = null;
+
+        if (temp != null && temp.key.equals(key)) {
+            head = temp.next; 
+            return;
+        }
+
+        while (temp != null && !temp.key.equals(key)) {
+            prev = temp;
+            temp = temp.next;
+        }
+
+        if (temp == null) return;
+
+        prev.next = temp.next;
+    }
 }
 
 public class MyHashMapMain<K, V> {
@@ -42,7 +61,6 @@ public class MyHashMapMain<K, V> {
     public MyHashMapMain(int numBuckets) {
         this.numBuckets = numBuckets;
         this.myBucketArray = new ArrayList<>(numBuckets);
-        // Create empty LinkedLists for each bucket
         for (int i = 0; i < numBuckets; i++) {
             this.myBucketArray.add(null);
         }
@@ -51,14 +69,6 @@ public class MyHashMapMain<K, V> {
     private int getBucketIndex(K key) {
         int hashCode = Math.abs(key.hashCode());
         return hashCode % numBuckets;
-    }
-
-    public V get(K key) {
-        int index = this.getBucketIndex(key);
-        MyLinkedList<K, V> myLinkedList = this.myBucketArray.get(index);
-        if (myLinkedList == null) return null;
-        MyMapNode<K, V> myMapNode = myLinkedList.search(key);
-        return (myMapNode == null) ? null : myMapNode.value;
     }
 
     public void add(K key, V value) {
@@ -74,6 +84,22 @@ public class MyHashMapMain<K, V> {
             myLinkedList.append(myMapNode);
         } else {
             myMapNode.value = value;
+        }
+    }
+
+    public V get(K key) {
+        int index = this.getBucketIndex(key);
+        MyLinkedList<K, V> myLinkedList = this.myBucketArray.get(index);
+        if (myLinkedList == null) return null;
+        MyMapNode<K, V> myMapNode = myLinkedList.search(key);
+        return (myMapNode == null) ? null : myMapNode.value;
+    }
+
+    public void remove(K key) {
+        int index = this.getBucketIndex(key);
+        MyLinkedList<K, V> myLinkedList = this.myBucketArray.get(index);
+        if (myLinkedList != null) {
+            myLinkedList.remove(key);
         }
     }
 
@@ -103,7 +129,13 @@ public class MyHashMapMain<K, V> {
             hashMap.add(word, value);
         }
 
-        System.out.println("Frequency of words in large paragraph:");
+        System.out.println("--- Frequency Before Removal ---");
+        hashMap.display();
+
+        System.out.println("\nRemoving word 'avoidable'...");
+        hashMap.remove("avoidable");
+
+        System.out.println("\n--- Frequency After Removal ---");
         hashMap.display();
     }
 }
