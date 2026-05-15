@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 class MyMapNode<K, V> {
     K key;
     V value;
@@ -16,9 +18,7 @@ class MyLinkedList<K, V> {
     public MyMapNode<K, V> search(K key) {
         MyMapNode<K, V> temp = head;
         while (temp != null) {
-            if (temp.key.equals(key)) {
-                return temp;
-            }
+            if (temp.key.equals(key)) return temp;
             temp = temp.next;
         }
         return null;
@@ -29,41 +29,81 @@ class MyLinkedList<K, V> {
             head = newNode;
         } else {
             MyMapNode<K, V> temp = head;
-            while (temp.next != null) {
-                temp = temp.next;
-            }
+            while (temp.next != null) temp = temp.next;
             temp.next = newNode;
-        }
-    }
-
-    public void display() {
-        MyMapNode<K, V> temp = head;
-        while (temp != null) {
-            System.out.println(temp.key + ": " + temp.value);
-            temp = temp.next;
         }
     }
 }
 
-public class MyHashMapMain {
-    public static void main(String[] args) {
-        String sentence = "To be or not to be";
-        MyLinkedList<String, Integer> myLinkedList = new MyLinkedList<>();
+public class MyHashMapMain<K, V> {
+    private final int numBuckets;
+    ArrayList<MyLinkedList<K, V>> myBucketArray;
 
-        String[] words = sentence.toLowerCase().split(" ");
+    public MyHashMapMain(int numBuckets) {
+        this.numBuckets = numBuckets;
+        this.myBucketArray = new ArrayList<>(numBuckets);
+        // Create empty LinkedLists for each bucket
+        for (int i = 0; i < numBuckets; i++) {
+            this.myBucketArray.add(null);
+        }
+    }
 
-        for (String word : words) {
-            MyMapNode<String, Integer> myMapNode = myLinkedList.search(word);
-            
-            if (myMapNode == null) {
-                MyMapNode<String, Integer> newNode = new MyMapNode<>(word, 1);
-                myLinkedList.append(newNode);
-            } else {
-                myMapNode.value = myMapNode.value + 1;
+    private int getBucketIndex(K key) {
+        int hashCode = Math.abs(key.hashCode());
+        return hashCode % numBuckets;
+    }
+
+    public V get(K key) {
+        int index = this.getBucketIndex(key);
+        MyLinkedList<K, V> myLinkedList = this.myBucketArray.get(index);
+        if (myLinkedList == null) return null;
+        MyMapNode<K, V> myMapNode = myLinkedList.search(key);
+        return (myMapNode == null) ? null : myMapNode.value;
+    }
+
+    public void add(K key, V value) {
+        int index = this.getBucketIndex(key);
+        MyLinkedList<K, V> myLinkedList = this.myBucketArray.get(index);
+        if (myLinkedList == null) {
+            myLinkedList = new MyLinkedList<>();
+            this.myBucketArray.set(index, myLinkedList);
+        }
+        MyMapNode<K, V> myMapNode = myLinkedList.search(key);
+        if (myMapNode == null) {
+            myMapNode = new MyMapNode<>(key, value);
+            myLinkedList.append(myMapNode);
+        } else {
+            myMapNode.value = value;
+        }
+    }
+
+    public void display() {
+        for (int i = 0; i < myBucketArray.size(); i++) {
+            MyLinkedList<K, V> list = myBucketArray.get(i);
+            if (list == null) continue;
+            MyMapNode<K, V> temp = list.head;
+            while (temp != null) {
+                System.out.println(temp.key + ": " + temp.value);
+                temp = temp.next;
             }
         }
+    }
 
-        System.out.println("Frequency of words in the sentence:");
-        myLinkedList.display();
+    public static void main(String[] args) {
+        String paragraph = "Paranoids are not paranoid because they are paranoid but " +
+                "because they keep putting themselves deliberately into paranoid avoidable situations";
+        
+        MyHashMapMain<String, Integer> hashMap = new MyHashMapMain<>(10);
+        String[] words = paragraph.toLowerCase().split(" ");
+
+        for (String word : words) {
+            Integer value = hashMap.get(word);
+            if (value == null) value = 1;
+            else value = value + 1;
+            hashMap.add(word, value);
+        }
+
+        System.out.println("Frequency of words in large paragraph:");
+        hashMap.display();
     }
 }
